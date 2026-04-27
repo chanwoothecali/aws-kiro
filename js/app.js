@@ -1122,6 +1122,54 @@ document.getElementById("chartToggleBtn").addEventListener("click", function() {
 // 샘플 추가 버튼
 document.getElementById("sampleBtn").addEventListener("click", addSampleProposal);
 
+// 엑셀(CSV) 다운로드 — 현재 필터링된 제안서를 BOM 포함 UTF-8 CSV로 내보낸다
+document.getElementById("exportBtn").addEventListener("click", function() {
+  const filtered = getFiltered();
+  if (filtered.length === 0) {
+    alert("다운로드할 제안서가 없습니다. 필터를 확인해주세요.");
+    return;
+  }
+
+  // CSV 헤더
+  const headers = ["id", "brand_name", "category_keyword", "target_customer", "key_products", "desired_store", "desired_format", "submitted_date", "status", "assigned_team"];
+  const headerLabels = ["제안ID", "브랜드명", "카테고리키워드", "타깃고객", "주요상품", "희망매장", "입점형태", "제출일", "상태", "담당팀"];
+
+  /** CSV 셀 값을 이스케이프한다 (쉼표·줄바꿈·따옴표 포함 시 따옴표로 감싼다) */
+  function csvEscape(val) {
+    const str = String(val || "");
+    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  // CSV 본문 생성
+  let csv = headerLabels.map(csvEscape).join(",") + "\n";
+  filtered.forEach(function(p) {
+    const row = headers.map(function(h) { return csvEscape(p[h]); });
+    csv += row.join(",") + "\n";
+  });
+
+  // BOM 추가 (한글 깨짐 방지)
+  const bom = "\uFEFF";
+  const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8;" });
+
+  // 파일명: 롯데_제안서_YYYY-MM-DD.csv
+  const now = new Date();
+  const dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  const filename = "롯데_제안서_" + dateStr + ".csv";
+
+  // 다운로드 트리거
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
 // 초기화 — localStorage 삭제 + proposals를 DEFAULT_DATA로 복원 (요구사항 5.4)
 document.getElementById("resetBtn").addEventListener("click", function() {
   if (confirm("정말 초기화하시겠습니까? 저장된 데이터가 모두 삭제됩니다.")) {
