@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>롯데백화점 MD 입점 제안 관리</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        lotte: {
+          gold: '#B5A574',
+          'gold-hover': '#9A8B5E',
+          'gold-light': '#D4C9A8',
+          bg: '#f5f3ef',
+          surface: '#ffffff',
+          text: '#2c2a25',
+          'text-sec': '#6b6560',
+          border: '#e0dbd3',
+        }
+      }
+    }
+  }
+}
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-lotte-bg text-lotte-text font-sans leading-relaxed">
+
+<!-- ── 헤더 ── -->
+<header class="bg-lotte-gold text-white px-6 py-4 flex items-center gap-3 shadow sticky top-0 z-50">
+  <div class="flex-1">
+    <h1 class="text-lg font-bold">🏬 롯데백화점 MD 입점 제안 관리</h1>
+    <div class="text-sm opacity-85">파트너사 입점 제안서 통합 대시보드</div>
+  </div>
+  <span id="saveStatus" class="text-xs opacity-75 whitespace-nowrap"></span>
+  <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="다크모드 전환">🌙</button>
+</header>
+
+<!-- ── 툴바 ── -->
+<div class="flex flex-wrap gap-2.5 px-6 py-4 bg-lotte-surface border-b border-lotte-border items-center">
+  <input type="text" id="searchInput" placeholder="브랜드명·키워드 검색..." aria-label="검색"
+         class="px-3 py-2 border border-lotte-border rounded-md text-sm w-60 focus:outline-none focus:border-lotte-gold">
+  <select id="statusFilter" aria-label="상태 필터"
+          class="px-3 py-2 border border-lotte-border rounded-md text-sm bg-white cursor-pointer">
+    <option value="전체">전체 상태</option>
+    <option value="접수">접수</option>
+    <option value="검토중">검토중</option>
+    <option value="1차승인">1차승인</option>
+    <option value="반려">반려</option>
+  </select>
+  <select id="teamFilter" aria-label="담당팀 필터"
+          class="px-3 py-2 border border-lotte-border rounded-md text-sm bg-white cursor-pointer">
+    <option value="전체">전체 팀</option>
+    <option value="미배정">미배정</option>
+    <option value="해외패션팀">해외패션팀</option>
+    <option value="여성패션팀">여성패션팀</option>
+    <option value="남성패션팀">남성패션팀</option>
+    <option value="New Generation팀">New Generation팀</option>
+    <option value="스포츠팀">스포츠팀</option>
+    <option value="골프팀">골프팀</option>
+    <option value="리빙팀">리빙팀</option>
+    <option value="가전팀">가전팀</option>
+    <option value="키즈팀">키즈팀</option>
+    <option value="식품팀">식품팀</option>
+    <option value="델리&베이커리팀">델리&베이커리팀</option>
+    <option value="레스토랑팀">레스토랑팀</option>
+    <option value="화장품팀">화장품팀</option>
+    <option value="잡화팀">잡화팀</option>
+    <option value="주얼리&워치팀">주얼리&워치팀</option>
+    <option value="문화팀">문화팀</option>
+    <option value="라이프스타일팀">라이프스타일팀</option>
+  </select>
+  <div class="flex-1"></div>
+  <span class="text-xs text-lotte-text-sec" id="countLabel">0건</span>
+  <input type="file" id="csvInput" accept=".csv" class="hidden" aria-label="CSV 파일 선택">
+  <button class="btn-primary" aria-label="CSV 불러오기" onclick="document.getElementById('csvInput').click()">📂 CSV 불러오기</button>
+  <button class="btn-outline" id="chartToggleBtn" aria-label="차트 대시보드 토글">📊 차트</button>
+  <button class="btn-outline" id="sampleBtn" aria-label="샘플 제안서 추가">🎲 샘플 추가</button>
+  <button class="btn-outline" id="resetBtn" aria-label="데이터 초기화">↺ 초기화</button>
+</div>
+
+<!-- ── 통계 칩 ── -->
+<div class="flex gap-3 px-6 py-3 flex-wrap" id="statsBar"></div>
+
+<!-- ── 카테고리 필터 바 ── -->
+<div class="flex gap-2 px-6 py-3 flex-wrap items-center" id="categoryBar">
+  <button class="cat-btn active" data-cat="전체" onclick="setCategoryFilter('전체')">전체</button>
+  <button class="cat-btn" data-cat="패션" onclick="setCategoryFilter('패션')">👗 패션</button>
+  <button class="cat-btn" data-cat="F&B" onclick="setCategoryFilter('F&B')">🍽️ F&amp;B</button>
+  <button class="cat-btn" data-cat="리빙" onclick="setCategoryFilter('리빙')">🏠 리빙</button>
+  <button class="cat-btn" data-cat="잡화" onclick="setCategoryFilter('잡화')">👜 잡화</button>
+  <button class="cat-btn" data-cat="기타" onclick="setCategoryFilter('기타')">📦 기타</button>
+</div>
+
+<!-- ── 차트 대시보드 ── -->
+<div class="px-6 py-4" id="chartSection" style="display:none;">
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-sm font-semibold text-lotte-text-sec">📊 차트 대시보드</span>
+    <button class="btn-outline" id="chartResetBtn" aria-label="차트 필터 초기화" style="display:none;padding:4px 12px;font-size:12px;" onclick="clearChartFilter()">전체 보기</button>
+  </div>
+  <div class="chart-row grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-lotte-surface rounded-lg shadow p-5 relative min-h-[260px]">
+      <canvas id="teamChart" class="!w-full !h-full"></canvas>
+    </div>
+    <div class="bg-lotte-surface rounded-lg shadow p-5 relative min-h-[260px]">
+      <canvas id="weeklyChart" class="!w-full !h-full"></canvas>
+    </div>
+  </div>
+  <div class="chart-message text-center py-8 px-5 text-lotte-text-sec text-sm bg-lotte-surface rounded-lg shadow" id="chartMessage" style="display:none;"></div>
+</div>
+
+<!-- ── 카드 그리드 ── -->
+<main class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 px-6 py-4 pb-16" id="cardGrid"></main>
+
+<!-- ── 상세 모달 ── -->
+<div class="overlay hidden fixed inset-0 bg-black/40 z-[200] justify-center items-center" id="overlay" role="dialog" aria-modal="true" aria-label="제안서 상세">
+  <div class="bg-lotte-surface rounded-2xl w-[560px] max-w-[92vw] max-h-[88vh] overflow-y-auto shadow-lg">
+    <div class="flex justify-between items-center px-6 py-5 border-b border-lotte-border">
+      <h2 class="text-xl font-bold" id="modalTitle">브랜드명</h2>
+      <button class="w-8 h-8 flex items-center justify-center rounded-md text-lotte-text-sec text-xl hover:bg-[#f0ece4] border-none bg-transparent cursor-pointer" id="modalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="px-6 py-5" id="modalBody"></div>
+    <div class="flex gap-2.5 px-6 py-4 border-t border-lotte-border flex-wrap" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- ── AI 매칭 도우미 (하단 고정) ── -->
+<div class="chatbot-wrapper" id="chatbotWrapper">
+  <button class="chatbot-toggle" id="chatbotToggle" aria-label="AI 매칭 도우미 열기/닫기">
+    🤖 AI 매칭 도우미
+    <span class="chatbot-toggle-arrow" id="chatbotArrow">▲</span>
+  </button>
+  <div class="chatbot-body" id="chatbotBody" style="display:none;">
+    <textarea id="chatbotInput" class="chatbot-textarea" rows="3"
+              placeholder="브랜드 설명을 입력하세요. 예: 성수동 수제 도넛, 디저트 카페, MZ세대 타깃..."
+              aria-label="브랜드 설명 입력"></textarea>
+    <div class="chatbot-actions">
+      <button class="btn-primary chatbot-btn" id="chatbotAnalyzeBtn" aria-label="분석하기">🔍 분석하기</button>
+      <button class="btn-outline chatbot-btn" id="chatbotClearBtn" aria-label="초기화">지우기</button>
+    </div>
+    <div class="chatbot-result" id="chatbotResult"></div>
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

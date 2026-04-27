@@ -1,0 +1,668 @@
+/* ── Tailwind로 대체할 수 없는 동적 스타일 ── */
+
+/* 상태 배지 색상 (JS에서 동적으로 badge-{status} 클래스 사용) */
+:root {
+  --color-badge-접수: #3B82F6;
+  --color-badge-검토중: #F59E0B;
+  --color-badge-1차승인: #10B981;
+  --color-badge-반려: #EF4444;
+}
+
+/* 배지 공통 */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.badge-접수    { background: var(--color-badge-접수); }
+.badge-검토중  { background: var(--color-badge-검토중); }
+.badge-1차승인 { background: var(--color-badge-1차승인); }
+.badge-반려    { background: var(--color-badge-반려); }
+
+/* 통계 칩 (JS에서 동적 생성) */
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #ffffff;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(90,80,60,0.08);
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+.stat-chip:hover { border-color: #e0dbd3; }
+.stat-chip.active { border-color: #B5A574; }
+.stat-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* 카드 (JS에서 동적 생성) */
+.card {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(90,80,60,0.08), 0 1px 2px rgba(90,80,60,0.06);
+  padding: 20px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 4px solid transparent;
+}
+.card:hover { box-shadow: 0 4px 12px rgba(90,80,60,0.14); transform: translateY(-2px); }
+.card[data-status="접수"]    { border-left-color: var(--color-badge-접수); }
+.card[data-status="검토중"]  { border-left-color: var(--color-badge-검토중); }
+.card[data-status="1차승인"] { border-left-color: var(--color-badge-1차승인); }
+.card[data-status="반려"]    { border-left-color: var(--color-badge-반려); }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.card-brand { font-size: 17px; font-weight: 700; }
+.card-keyword {
+  font-size: 13px;
+  color: #6b6560;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #6b6560;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #e0dbd3;
+}
+.card-meta span { display: flex; align-items: center; gap: 4px; }
+
+/* 모달 오버레이 열기 (JS classList 토글) */
+.overlay.open { display: flex; }
+
+/* 모달 상세 행 (JS에서 동적 생성) */
+.detail-row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0ece4;
+  font-size: 14px;
+}
+.detail-label {
+  width: 110px;
+  flex-shrink: 0;
+  font-weight: 600;
+  color: #6b6560;
+}
+.detail-value { flex: 1; }
+
+/* 추천 영역 (JS에서 동적 생성) */
+.recommendation-area {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: #faf7f0;
+  border: 1px solid #D4C9A8;
+  border-radius: 8px;
+}
+.rec-label { font-size: 14px; font-weight: 600; color: #6b6560; }
+.rec-single, .rec-current { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.rec-score { font-size: 13px; color: #6b6560; }
+.rec-fail { font-size: 14px; color: #8B7340; }
+.rec-tied .rec-label { margin-bottom: 8px; }
+.rec-candidates { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
+.rec-candidates li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+
+/* 추천 적용 버튼 */
+.btn-rec {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #B5A574;
+  color: #fff;
+  transition: background 0.15s;
+}
+.btn-rec:hover { background: #9A8B5E; }
+
+/* 툴바 버튼 (Tailwind 보완) */
+.btn-primary {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #B5A574;
+  color: #fff;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: #9A8B5E; }
+.btn-outline {
+  padding: 8px 16px;
+  border: 1px solid #e0dbd3;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: #2c2a25;
+  transition: background 0.15s;
+}
+.btn-outline:hover { background: #f0ece4; }
+
+/* 모달 액션 셀렉트·라벨 */
+.modal-actions-select {
+  padding: 8px 12px;
+  border: 1px solid #e0dbd3;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+}
+.modal-actions-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b6560;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 빈 상태 (JS에서 동적 생성) */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6b6560;
+  grid-column: 1 / -1;
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+/* 반응형 보완 */
+@media (max-width: 640px) {
+  .toolbar input[type="text"] { width: 100% !important; }
+}
+
+/* 모바일 툴바 버튼 정렬 개선 */
+@media (max-width: 768px) {
+  .btn-primary, .btn-outline {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 480px) {
+  .btn-primary, .btn-outline {
+    flex: 1 1 calc(50% - 6px);
+    text-align: center;
+    min-width: 0;
+  }
+}
+
+/* ── 카테고리 필터 바 ── */
+.cat-btn {
+  padding: 6px 16px;
+  border: 1.5px solid #e0dbd3;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #ffffff;
+  color: #6b6560;
+  transition: all 0.15s;
+}
+.cat-btn:hover { border-color: #B5A574; color: #2c2a25; }
+.cat-btn.active {
+  background: #B5A574;
+  color: #fff;
+  border-color: #B5A574;
+}
+
+/* ── 카테고리 뱃지 (카드 상단) ── */
+.cat-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+.cat-badge-패션 { background: #8B6DB0; }
+.cat-badge-FB   { background: #D4813B; }
+.cat-badge-리빙 { background: #5A9E6F; }
+.cat-badge-잡화 { background: #C47A9E; }
+.cat-badge-기타 { background: #7C9CB5; }
+
+/* ── 상태 변경 시각 피드백 ── */
+
+/* 뱃지 배경색 전환 */
+.badge {
+  transition: background-color 0.3s ease;
+}
+
+/* 카드 pulse 애니메이션 (0.6초) */
+@keyframes cardPulse {
+  0%   { box-shadow: 0 1px 3px rgba(90,80,60,0.08); }
+  40%  { box-shadow: 0 0 0 6px rgba(181,165,116,0.25), 0 4px 12px rgba(90,80,60,0.14); }
+  100% { box-shadow: 0 1px 3px rgba(90,80,60,0.08); }
+}
+.card-pulse {
+  animation: cardPulse 0.6s ease-out;
+}
+
+/* 뱃지 팝 효과 (살짝 커졌다 돌아옴) */
+@keyframes badgePop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.badge-pop {
+  animation: badgePop 0.4s ease-out;
+}
+
+/* ── 변경 이력 타임라인 ── */
+.history-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e0dbd3;
+}
+.history-header {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2c2a25;
+  margin-bottom: 12px;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: #e0dbd3;
+}
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #B5A574;
+  border: 3px solid #f5f3ef;
+  flex-shrink: 0;
+  margin-top: 2px;
+  z-index: 1;
+}
+.timeline-item:first-child .timeline-dot {
+  background: #B5A574;
+  box-shadow: 0 0 0 3px rgba(181,165,116,0.25);
+}
+.timeline-content {
+  flex: 1;
+  min-width: 0;
+}
+.timeline-time {
+  font-size: 11px;
+  color: #6b6560;
+  margin-bottom: 2px;
+}
+.timeline-desc {
+  font-size: 13px;
+  color: #2c2a25;
+  line-height: 1.5;
+}
+.timeline-from {
+  color: #EF4444;
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.timeline-to {
+  color: #10B981;
+  font-weight: 600;
+}
+.timeline-by {
+  font-size: 11px;
+  color: #6b6560;
+  margin-top: 2px;
+}
+.timeline-empty {
+  font-size: 13px;
+  color: #6b6560;
+  text-align: center;
+  padding: 12px 0;
+}
+
+/* ── 매칭 근거 스타일 ── */
+.match-reason {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #faf7f0;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #2c2a25;
+  line-height: 1.6;
+}
+.match-kw {
+  display: inline-block;
+  padding: 1px 7px;
+  background: #B5A574;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 2px;
+}
+.match-kw-small {
+  font-size: 11px;
+  color: #6b6560;
+}
+.rec-runner-up {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: #f5f3ef;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #6b6560;
+}
+.rec-reason-row {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* 카드 내 "왜 이 팀?" 링크 */
+.why-team-link {
+  font-size: 11px;
+  color: #B5A574;
+  text-decoration: underline;
+  margin-left: 4px;
+  cursor: pointer;
+}
+.why-team-link:hover { color: #9A8B5E; }
+
+/* 카드 내 매칭 근거 박스 */
+.why-team-box {
+  padding: 10px 12px;
+  background: #faf7f0;
+  border-radius: 6px;
+  border: 1px solid #D4C9A8;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #2c2a25;
+}
+.why-text { margin-bottom: 4px; }
+.why-runner-up {
+  font-size: 11px;
+  color: #6b6560;
+  margin-top: 4px;
+}
+
+/* ── 차트 토글 버튼 활성 상태 ── */
+.chart-toggle-active {
+  background: #B5A574;
+  color: #fff;
+  border-color: #B5A574;
+}
+.chart-toggle-active:hover {
+  background: #9A8B5E;
+  border-color: #9A8B5E;
+}
+
+/* ── 모달 커스텀 스크롤바 ── */
+#overlay > div {
+  scrollbar-width: thin;
+  scrollbar-color: #D4C9A8 transparent;
+}
+#overlay > div::-webkit-scrollbar {
+  width: 6px;
+}
+#overlay > div::-webkit-scrollbar-track {
+  background: transparent;
+}
+#overlay > div::-webkit-scrollbar-thumb {
+  background: #D4C9A8;
+  border-radius: 3px;
+}
+#overlay > div::-webkit-scrollbar-thumb:hover {
+  background: #B5A574;
+}
+
+/* ══════════════════════════════════════════
+   AI 매칭 도우미 (하단 고정 챗봇)
+   ══════════════════════════════════════════ */
+
+.chatbot-wrapper {
+  position: fixed;
+  bottom: 0;
+  right: 24px;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  z-index: 100;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -2px 16px rgba(90,80,60,0.15);
+  overflow: hidden;
+}
+.chatbot-toggle {
+  width: 100%;
+  padding: 12px 18px;
+  background: #B5A574;
+  color: #fff;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.15s;
+}
+.chatbot-toggle:hover { background: #9A8B5E; }
+.chatbot-toggle-arrow {
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.chatbot-toggle-arrow.open { transform: rotate(180deg); }
+.chatbot-body {
+  background: #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.chatbot-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e0dbd3;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 60px;
+  max-height: 120px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+.chatbot-textarea:focus { outline: none; border-color: #B5A574; }
+.chatbot-actions {
+  display: flex;
+  gap: 8px;
+}
+.chatbot-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.chatbot-result {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #2c2a25;
+}
+.chatbot-result:empty { display: none; }
+.chatbot-result-card {
+  padding: 12px 14px;
+  background: #faf7f0;
+  border: 1px solid #D4C9A8;
+  border-radius: 8px;
+}
+.chatbot-result-card .result-team {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.chatbot-result-card .result-score {
+  font-size: 12px;
+  color: #6b6560;
+  margin-bottom: 8px;
+}
+.chatbot-result-card .result-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.chatbot-result-card .result-runner-up {
+  font-size: 12px;
+  color: #6b6560;
+  padding-top: 8px;
+  border-top: 1px solid #e0dbd3;
+}
+.chatbot-result-fail {
+  padding: 12px 14px;
+  background: #fef3cd;
+  border: 1px solid #f0d78c;
+  border-radius: 8px;
+  color: #8B7340;
+}
+
+/* 다크모드 챗봇 */
+html.dark .chatbot-body { background: #262420; }
+html.dark .chatbot-textarea { background: #1a1917; border-color: #3d3628; color: #e0dbd3; }
+html.dark .chatbot-textarea:focus { border-color: #B5A574; }
+html.dark .chatbot-result { color: #e0dbd3; }
+html.dark .chatbot-result-card { background: #2e2a22; border-color: #4d4538; }
+html.dark .chatbot-result-card .result-score,
+html.dark .chatbot-result-card .result-runner-up { color: #a09888; }
+html.dark .chatbot-result-card .result-runner-up { border-top-color: #3d3628; }
+html.dark .chatbot-result-fail { background: #3d3220; border-color: #5a4a28; color: #D4C9A8; }
+
+@media (max-width: 480px) {
+  .chatbot-wrapper { right: 0; width: 100%; max-width: 100%; border-radius: 12px 12px 0 0; }
+}
+
+/* ══════════════════════════════════════════
+   다크모드
+   ══════════════════════════════════════════ */
+
+/* 다크모드 토글 버튼 */
+.theme-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+.theme-toggle-btn:hover {
+  background: rgba(255,255,255,0.25);
+  transform: scale(1.1);
+}
+
+/* 다크모드 색상 오버라이드 */
+html.dark body { background: #1a1917; color: #e0dbd3; }
+html.dark header { background: #3d3628; }
+html.dark .bg-lotte-surface,
+html.dark .stat-chip,
+html.dark .card,
+html.dark .cat-btn,
+html.dark .modal-actions-select,
+html.dark #overlay > div { background: #262420; }
+
+html.dark .border-lotte-border,
+html.dark .card-meta,
+html.dark .detail-row,
+html.dark .history-section { border-color: #3d3628; }
+
+html.dark .card-keyword,
+html.dark .card-meta,
+html.dark .rec-label,
+html.dark .rec-score,
+html.dark .modal-actions-label,
+html.dark .timeline-time,
+html.dark .timeline-by,
+html.dark .timeline-empty,
+html.dark .match-kw-small,
+html.dark .why-runner-up,
+html.dark .rec-runner-up { color: #a09888; }
+
+html.dark .card-brand,
+html.dark .history-header,
+html.dark .timeline-desc,
+html.dark .match-reason,
+html.dark .why-team-box { color: #e0dbd3; }
+
+html.dark .card { box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+html.dark .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+html.dark .stat-chip { box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+html.dark .stat-chip:hover { border-color: #4d4538; }
+
+html.dark .recommendation-area,
+html.dark .why-team-box { background: #2e2a22; border-color: #4d4538; }
+html.dark .match-reason { background: #2e2a22; }
+html.dark .rec-runner-up { background: #262420; }
+
+html.dark .btn-outline { border-color: #3d3628; color: #e0dbd3; }
+html.dark .btn-outline:hover { background: #3d3628; }
+html.dark .chart-toggle-active { background: #B5A574; color: #fff; border-color: #B5A574; }
+html.dark .chart-toggle-active:hover { background: #9A8B5E; border-color: #9A8B5E; }
+
+html.dark .cat-btn { border-color: #3d3628; color: #a09888; background: #262420; }
+html.dark .cat-btn:hover { border-color: #B5A574; color: #e0dbd3; }
+html.dark .cat-btn.active { background: #B5A574; color: #fff; border-color: #B5A574; }
+
+html.dark .modal-actions-select { background: #1a1917; border-color: #3d3628; color: #e0dbd3; }
+html.dark .rec-fail { color: #D4C9A8; }
+
+html.dark .timeline::before { background: #3d3628; }
+html.dark .timeline-dot { border-color: #1a1917; }
+html.dark .timeline-item:first-child .timeline-dot { box-shadow: 0 0 0 3px rgba(181,165,116,0.15); }
+
+html.dark .detail-row { border-bottom-color: #3d3628; }
+html.dark .detail-label { color: #a09888; }
+
+html.dark .empty-state { color: #a09888; }
+
+html.dark #overlay { background: rgba(0,0,0,0.6); }
+html.dark #modalClose:hover { background: #3d3628; }
+
+html.dark input[type="text"],
+html.dark select#statusFilter,
+html.dark select#teamFilter {
+  background: #262420;
+  border-color: #3d3628;
+  color: #e0dbd3;
+}
+html.dark input[type="text"]:focus { border-color: #B5A574; }
